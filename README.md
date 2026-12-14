@@ -19,24 +19,31 @@ Open the URL printed by Vite+. Run `node test.js` for transit checks and `pnpm b
 
 The image runs a multi-stage build (Node builds `dist`, nginx serves it on port 80). City data ships as static `/places.json` inside the image.
 
-Build and run locally:
+Production images use an **immutable git SHA tag** (not `:latest`), so Flux or another GitOps tool can point the cluster at an exact build.
+
+Build and run locally (any local tag is fine):
 
 ```sh
-docker build -t lunara:latest .
-docker run --rm -p 8080:80 lunara:latest
+docker build -t lunara:dev .
+docker run --rm -p 8080:80 lunara:dev
 ```
 
 Open http://127.0.0.1:8080.
 
-Build and push to a registry (replace registry, name, and tag with yours):
+Build and push with a SHA tag (replace `OWNER` and registry if needed):
 
 ```sh
-export IMAGE=ghcr.io/OWNER/lunara:v1   # or docker.io/USER/lunara:v1
+export REGISTRY=ghcr.io/ramto/lunara
+export TAG="sha-$(git rev-parse --short=12 HEAD)"
+export IMAGE="$REGISTRY:$TAG"
 
-docker build -t "$IMAGE" .
-docker login ghcr.io                   # or docker login for Docker Hub
+docker build --platform linux/amd64 -t "$IMAGE" .
+docker login ghcr.io
 docker push "$IMAGE"
+echo "Pushed $IMAGE"
 ```
+
+In your **deploy repo**, set the Deployment image to that ref, for example `ghcr.io/OWNER/lunara:sha-a1b2c3d4e5f6`. After each push, bump that tag in Git (CI or Flux `ImageUpdateAutomation` with a tag filter on `sha-*`).
 
 Pull and run on another host:
 
