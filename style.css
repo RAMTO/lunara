@@ -1,0 +1,411 @@
+@import 'tailwindcss';
+:root {
+  color-scheme: dark;
+  background: #100f19;
+  color: #faf7ff;
+  font:
+    15px Arial,
+    sans-serif;
+  --line: #333042;
+  --gold: #ffda99;
+}
+button {
+  cursor: pointer;
+}
+header {
+  border-bottom: 1px solid #292636;
+}
+nav,
+main {
+  width: min(1160px, 94%);
+  margin: auto;
+}
+nav,
+.row,
+.sign,
+nav strong,
+.row > div,
+.transit div,
+small {
+  display: flex;
+  align-items: center;
+}
+nav,
+.row {
+  justify-content: space-between;
+}
+nav {
+  height: 74px;
+}
+nav strong {
+  font: 30px Georgia;
+  gap: 10px;
+}
+nav svg,
+.sign svg {
+  color: #c6adff;
+}
+.hero {
+  margin: 26px 0 22px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  border-radius: 22px;
+  border: 1px solid #594770;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 23% 125%, #efa789, #945e9c 30%, #503b79 52%, #24203f 79%);
+  padding: 26px 4%;
+  gap: 5%;
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+canvas {
+  border-radius: 100%;
+  box-shadow: 0 0 0 1px #ffffff28;
+  max-width: 100%;
+}
+.orbit {
+  padding: 18px;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  position: relative;
+}
+.orbit canvas {
+  box-shadow: 0 0 46px #f4d8ff55;
+}
+.orbit span {
+  position: absolute;
+  top: 8%;
+  right: 7%;
+  font-size: 23px;
+  color: var(--gold);
+}
+h1,
+h2 {
+  font: normal 26px Georgia;
+}
+h1 {
+  font-size: clamp(32px, 3.8vw, 52px);
+  margin: 10px 0 13px;
+}
+small {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.55px;
+  text-transform: uppercase;
+  gap: 8px;
+  color: #ddd2f7;
+}
+i {
+  margin: 0 6px;
+}
+.transit {
+  margin-left: auto;
+  background: #18132bbd;
+  border: 1px solid #b5987680;
+  border-radius: 16px;
+  text-align: left;
+  padding: 21px 24px;
+  min-width: 28%;
+}
+.transit:hover {
+  background: #211934;
+}
+.transit small,
+.match em,
+.notice,
+.calendar footer span:first-child,
+.sign:nth-of-type(2) svg {
+  color: var(--gold);
+}
+.transit h2 {
+  margin: 13px 0 9px;
+  font-size: 30px;
+}
+.transit div {
+  justify-content: space-between;
+  margin-bottom: 5px;
+}
+.transit span,
+p,
+footer {
+  font-size: 13px;
+  color: #b9b3cc;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2.25fr) minmax(295px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.box,
+dialog {
+  border-radius: 19px;
+  background: #1a1826;
+  border: 1px solid var(--line);
+  padding: 24px;
+}
+aside {
+  display: grid;
+  gap: 20px;
+}
+.row button svg {
+  width: 18px;
+}
+.row > div {
+  gap: 4px;
+}
+.grid7 {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+.grid7 small {
+  justify-content: center;
+  padding: 22px 0 10px;
+  color: #aaa2be;
+}
+.day {
+  position: relative;
+  background: #211f30;
+  border-radius: 10px;
+  height: 91px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-bottom: 9px;
+  border: 1px solid transparent;
+}
+.day b,
+.day em {
+  position: absolute;
+  top: 6px;
+  left: 9px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.day em {
+  left: auto;
+  right: 9px;
+  font-style: normal;
+}
+.day span {
+  font-size: 11px;
+  color: #c0bbd2;
+}
+.match,
+.notice {
+  background: #39302e;
+  border-color: #96754b;
+}
+.today {
+  border-color: #c3a7ff;
+  box-shadow: inset 0 0 0 1px #c3a7ff;
+}
+.today b {
+  color: #dac4ff;
+  font-weight: bold;
+}
+.day:hover,
+.option:hover,
+button.sign:hover {
+  background: #393449;
+}
+footer {
+  padding-top: 18px;
+  text-align: center;
+  line-height: 1.7;
+}
+main > footer {
+  padding-bottom: 22px;
+}
+a {
+  text-decoration: underline;
+}
+footer span {
+  margin: 0 10px;
+}
+p {
+  margin: 6px 0 18px;
+  line-height: 1.6;
+}
+.sign {
+  width: 100%;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  height: 55px;
+  font-size: 14px;
+}
+.sign strong {
+  margin-left: auto;
+  font-weight: 500;
+  color: #e3d6ff;
+}
+dialog {
+  margin: auto;
+  width: min(410px, 94%);
+  color: inherit;
+  padding: 30px;
+}
+dialog::backdrop {
+  background: #05040bbe;
+  backdrop-filter: blur(5px);
+}
+input,
+.option {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  text-align: left;
+  background: #272336;
+  border-radius: 8px;
+  margin: 6px 0 14px;
+}
+.option {
+  margin: 2px 0;
+}
+.option small {
+  float: right;
+  letter-spacing: 0;
+}
+.notice {
+  padding: 14px;
+  border-radius: 10px;
+  margin: 14px 0;
+  line-height: 1.8;
+}
+@media (max-width: 930px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+  aside {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hero {
+    gap: 3%;
+    padding: 20px;
+  }
+  .orbit {
+    width: 18%;
+  }
+  .transit {
+    padding: 16px;
+  }
+  .current {
+    font-size: 13px;
+  }
+}
+@media (max-width: 720px) {
+  nav {
+    height: 62px;
+  }
+  nav strong {
+    font-size: 24px;
+  }
+  .hero {
+    flex-wrap: wrap;
+    margin: 15px 0;
+    gap: 15px;
+    padding: 20px 14px;
+  }
+  .orbit {
+    width: 23%;
+    padding: 6px;
+  }
+  .orbit span {
+    top: -10px;
+  }
+  .current {
+    font-size: 11px;
+  }
+  .current small {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+  h1 {
+    font-size: clamp(20px, 6vw, 32px);
+    margin: 6px 0;
+  }
+  .transit {
+    width: 100%;
+    padding: 13px;
+  }
+  .transit h2 {
+    font-size: 21px;
+    float: left;
+    margin-bottom: 0;
+  }
+  .transit div {
+    margin: 13px 0 2px;
+    justify-content: end;
+  }
+  .transit span {
+    display: block;
+    text-align: right;
+    font-size: 11px;
+  }
+  .box {
+    padding: 16px;
+  }
+  aside {
+    grid-template-columns: 1fr;
+  }
+  .calendar {
+    padding: 13px 6px;
+  }
+  .row {
+    padding-left: 6px;
+  }
+  h2 {
+    font-size: 21px;
+  }
+  .grid7 {
+    gap: 2px;
+  }
+  .day {
+    height: 73px;
+    gap: 5px;
+    padding-bottom: 6px;
+    border-radius: 7px;
+  }
+  .day b,
+  .day em {
+    font-size: 11px;
+    left: 4px;
+    top: 3px;
+  }
+  .day em {
+    left: auto;
+    right: 3px;
+  }
+  .day canvas {
+    width: 25px !important;
+  }
+  .day span {
+    font-size: 8px;
+    line-height: 9px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+  }
+  .grid7 small {
+    font-size: 9px;
+  }
+  .row > div {
+    gap: 0;
+  }
+  .row button {
+    padding: 5px;
+  }
+  .layout {
+    gap: 14px;
+  }
+}
