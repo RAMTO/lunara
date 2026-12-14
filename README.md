@@ -21,6 +21,18 @@ The image runs a multi-stage build (Node builds `dist`, nginx serves it on port 
 
 Production images use an **immutable git SHA tag** (not `:latest`), so Flux or another GitOps tool can point the cluster at an exact build.
 
+### GitHub Actions
+
+On every push to `main`, [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) builds `linux/amd64` and pushes:
+
+```text
+ghcr.io/ramto/lunara:sha-<12-char-commit>
+```
+
+Uses `GITHUB_TOKEN` (`packages: write`). No PAT required in the workflow. You can also run it manually under **Actions → Publish image → Run workflow**.
+
+After a green run, copy the tag from the job log and set it in your k3s deploy manifest (or let Flux track `sha-*` tags).
+
 Build and run locally (any local tag is fine):
 
 ```sh
