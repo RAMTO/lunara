@@ -1,19 +1,89 @@
 @import 'tailwindcss';
-:root {
+/* Dark is the default look. Light overrides the same tokens on html[data-theme='light']. */
+:root,
+html[data-theme='dark'] {
   color-scheme: dark;
-  background: #100f19;
-  color: #faf7ff;
+  --bg: #100f19;
+  --fg: #faf7ff;
+  --line: #333042;
+  --gold: #ffda99;
+  --header-line: #292636;
+  --accent: #c6adff;
+  --hero-line: #594770;
+  --hero: radial-gradient(ellipse at 23% 125%, #efa789, #945e9c 30%, #503b79 52%, #24203f 79%);
+  --orbit-line: #ffffff40;
+  --orbit-glow: #f4d8ff55;
+  --orb-ring: #ffffff28;
+  --eyebrow: #ddd2f7;
+  --transit: #18132bbd;
+  --transit-line: #b5987680;
+  --transit-hover: #211934;
+  --muted: #b9b3cc;
+  --panel: #1a1826;
+  --weekday: #aaa2be;
+  --day: #211f30;
+  --day-label: #c0bbd2;
+  --match: #39302e;
+  --match-line: #96754b;
+  --today: #c3a7ff;
+  --today-num: #dac4ff;
+  --hover: #393449;
+  --strong: #e3d6ff;
+  --backdrop: #05040bbe;
+  --field: #272336;
+  --hill-0: #77568e;
+  --hill-1: #503b70;
+  --hill-2: #342751;
+  --hill-3: #201933;
+}
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f4efe8;
+  --fg: #1b1630;
+  --line: #e3d9cc;
+  --gold: #8a5a12;
+  --header-line: #e6dfd6;
+  --accent: #6b46c1;
+  --hero-line: #e0cbb8;
+  --hero: radial-gradient(ellipse at 23% 120%, #ffd7b0, #f3c6d4 26%, #cbb6ea 52%, #f7f1ea 80%);
+  --orbit-line: #ffffffaa;
+  --orbit-glow: #ffffff99;
+  --orb-ring: #1b163022;
+  --eyebrow: #5c4d78;
+  --transit: #ffffffd6;
+  --transit-line: #c4a574;
+  --transit-hover: #fffaf3;
+  --muted: #5e5670;
+  --panel: #fffdf9;
+  --weekday: #7a7188;
+  --day: #f7f2ea;
+  --day-label: #5c556c;
+  --match: #fff4e0;
+  --match-line: #c4923a;
+  --today: #6b46c1;
+  --today-num: #4c2f96;
+  --hover: #efe6f8;
+  --strong: #4a2d8a;
+  --backdrop: #1b163073;
+  --field: #f3eee6;
+  --hill-0: #e4b8c8;
+  --hill-1: #d4a8c4;
+  --hill-2: #c09ad0;
+  --hill-3: #a890c8;
+}
+:root {
+  background: var(--bg);
+  color: var(--fg);
   font:
     15px Arial,
     sans-serif;
-  --line: #333042;
-  --gold: #ffda99;
 }
 button {
   cursor: pointer;
+  color: inherit;
 }
 header {
-  border-bottom: 1px solid #292636;
+  border-bottom: 1px solid var(--header-line);
 }
 nav,
 main {
@@ -43,7 +113,12 @@ nav strong {
 }
 nav svg,
 .sign svg {
-  color: #c6adff;
+  color: var(--accent);
+}
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .hero {
   margin: 26px 0 22px;
@@ -52,9 +127,9 @@ nav svg,
   position: relative;
   isolation: isolate;
   border-radius: 22px;
-  border: 1px solid #594770;
+  border: 1px solid var(--hero-line);
   overflow: hidden;
-  background: radial-gradient(ellipse at 23% 125%, #efa789, #945e9c 30%, #503b79 52%, #24203f 79%);
+  background: var(--hero);
   padding: 26px 4%;
   gap: 5%;
 }
@@ -67,17 +142,17 @@ nav svg,
 }
 canvas {
   border-radius: 100%;
-  box-shadow: 0 0 0 1px #ffffff28;
+  box-shadow: 0 0 0 1px var(--orb-ring);
   max-width: 100%;
 }
 .orbit {
   padding: 18px;
-  border: 1px solid #ffffff40;
+  border: 1px solid var(--orbit-line);
   border-radius: 50%;
   position: relative;
 }
 .orbit canvas {
-  box-shadow: 0 0 46px #f4d8ff55;
+  box-shadow: 0 0 46px var(--orbit-glow);
 }
 .orbit span {
   position: absolute;
@@ -100,22 +175,22 @@ small {
   letter-spacing: 1.55px;
   text-transform: uppercase;
   gap: 8px;
-  color: #ddd2f7;
+  color: var(--eyebrow);
 }
 i {
   margin: 0 6px;
 }
 .transit {
   margin-left: auto;
-  background: #18132bbd;
-  border: 1px solid #b5987680;
+  background: var(--transit);
+  border: 1px solid var(--transit-line);
   border-radius: 16px;
   text-align: left;
   padding: 21px 24px;
   min-width: 28%;
 }
 .transit:hover {
-  background: #211934;
+  background: var(--transit-hover);
 }
 .transit small,
 .match em,
@@ -136,7 +211,7 @@ i {
 p,
 footer {
   font-size: 13px;
-  color: #b9b3cc;
+  color: var(--muted);
 }
 .layout {
   display: grid;
@@ -147,7 +222,7 @@ footer {
 .box,
 dialog {
   border-radius: 19px;
-  background: #1a1826;
+  background: var(--panel);
   border: 1px solid var(--line);
   padding: 24px;
 }
@@ -169,11 +244,11 @@ aside {
 .grid7 small {
   justify-content: center;
   padding: 22px 0 10px;
-  color: #aaa2be;
+  color: var(--weekday);
 }
 .day {
   position: relative;
-  background: #211f30;
+  background: var(--day);
   border-radius: 10px;
   height: 91px;
   display: flex;
@@ -199,25 +274,25 @@ aside {
 }
 .day span {
   font-size: 11px;
-  color: #c0bbd2;
+  color: var(--day-label);
 }
 .match,
 .notice {
-  background: #39302e;
-  border-color: #96754b;
+  background: var(--match);
+  border-color: var(--match-line);
 }
 .today {
-  border-color: #c3a7ff;
-  box-shadow: inset 0 0 0 1px #c3a7ff;
+  border-color: var(--today);
+  box-shadow: inset 0 0 0 1px var(--today);
 }
 .today b {
-  color: #dac4ff;
+  color: var(--today-num);
   font-weight: bold;
 }
 .day:hover,
 .option:hover,
 button.sign:hover {
-  background: #393449;
+  background: var(--hover);
 }
 footer {
   padding-top: 18px;
@@ -247,7 +322,7 @@ p {
 .sign strong {
   margin-left: auto;
   font-weight: 500;
-  color: #e3d6ff;
+  color: var(--strong);
 }
 dialog {
   margin: auto;
@@ -256,7 +331,7 @@ dialog {
   padding: 30px;
 }
 dialog::backdrop {
-  background: #05040bbe;
+  background: var(--backdrop);
   backdrop-filter: blur(5px);
 }
 input,
@@ -265,7 +340,9 @@ input,
   width: 100%;
   padding: 11px;
   text-align: left;
-  background: #272336;
+  background: var(--field);
+  color: inherit;
+  border: 1px solid transparent;
   border-radius: 8px;
   margin: 6px 0 14px;
 }

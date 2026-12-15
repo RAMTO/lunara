@@ -77,7 +77,7 @@ export function Sky() {
           <path
             key={k}
             d={path + ' V250Z'}
-            fill={['#77568e', '#503b70', '#342751', '#201933'][k]}
+            fill={`var(--hill-${k})`}
             opacity=".85"
           />
         );

@@ -9,8 +9,9 @@ const variants = cva(
     variants: {
       variant: {
         default: 'bg-violet-200 text-zinc-950 hover:bg-violet-100 h-10 px-4',
-        outline: 'border border-white/15 hover:bg-white/10 h-9 px-3',
-        ghost: 'size-9 hover:bg-white/10',
+        outline:
+          'border border-[var(--line)] text-[var(--fg)] hover:bg-[var(--hover)] h-9 px-3',
+        ghost: 'size-9 text-[var(--fg)] hover:bg-[var(--hover)]',
       },
     },
     defaultVariants: { variant: 'outline' },

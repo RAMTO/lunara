@@ -116,8 +116,22 @@ function Profile({ p, save, places, placesError }) {
     </form>
   );
 }
+// Theme is applied on <html> so CSS tokens and the pre-paint script stay in sync.
+function useTheme() {
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || 'dark');
+  function toggle() {
+    const next = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = next === 'light' ? '#f4efe8' : '#100f19';
+    setTheme(next);
+  }
+  return [theme, toggle];
+}
 function App() {
   const [p, profile] = useState(() => JSON.parse(localStorage.getItem('birth') || 'null'));
+  const [theme, toggleTheme] = useTheme();
   const [now, tick] = useState(new Date()),
     [view, go] = useState(now),
     [modal, open] = useState(null),
@@ -168,10 +182,19 @@ function App() {
             <Moon size={29} fill="currentColor" />
             Lunara
           </strong>
-          <Button onClick={() => open('edit')}>
-            <UserRound size={16} />
-            {p ? 'Birth details' : 'Set birth details'}
-          </Button>
+          <div className="nav-actions">
+            <Button
+              variant="ghost"
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={toggleTheme}
+            >
+              {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            </Button>
+            <Button onClick={() => open('edit')}>
+              <UserRound size={16} />
+              {p ? 'Birth details' : 'Set birth details'}
+            </Button>
+          </div>
         </nav>
       </header>
       <main>
