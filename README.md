@@ -19,19 +19,19 @@ Open the URL printed by Vite+. Run `node test.js` for transit checks and `pnpm b
 
 The image runs a multi-stage build (Node builds `dist`, nginx serves it on port 80). City data ships as static `/places.json` inside the image.
 
-Production images use an **immutable git SHA tag** (not `:latest`), so Flux or another GitOps tool can point the cluster at an exact build.
+Production images use an **immutable tag** `main-<12-char sha>-<unix timestamp>` (not `:latest`). The sha traces the commit; the timestamp lets Flux pick the newest build.
 
 ### GitHub Actions
 
 On every push to `main`, [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) builds for `linux/amd64` and `linux/arm64` (the k3s server is ARM) and pushes:
 
 ```text
-ghcr.io/ramto/lunara:sha-<12-char-commit>
+ghcr.io/ramto/lunara:main-<12-char-commit>-<unix-timestamp>
 ```
 
 Uses `GITHUB_TOKEN` (`packages: write`). No PAT required in the workflow. You can also run it manually under **Actions → Publish image → Run workflow**.
 
-After a green run, copy the tag from the job log and set it in your k3s deploy manifest (or let Flux track `sha-*` tags).
+Flux in the `lab` repo watches these tags and bumps the k3s Deployment automatically. Without Flux, copy the tag from the job log into the deploy manifest.
 
 Build and run locally (any local tag is fine):
 
@@ -42,18 +42,18 @@ docker run --rm -p 8080:80 lunara:dev
 
 Open http://127.0.0.1:8080.
 
-Build and push with a SHA tag (replace `OWNER` and registry if needed):
+Build and push manually with the same tag format (normally GitHub Actions does this):
 
 ```sh
 export REGISTRY=ghcr.io/ramto/lunara
-export TAG="sha-$(git rev-parse --short=12 HEAD)"
+export TAG="main-$(git rev-parse --short=12 HEAD)-$(date +%s)"
 export IMAGE="$REGISTRY:$TAG"
 
 docker login ghcr.io
 docker buildx build --platform linux/amd64,linux/arm64 -t "$IMAGE" --push . && echo "Pushed $IMAGE"
 ```
 
-In your **deploy repo**, set the Deployment image to that ref, for example `ghcr.io/OWNER/lunara:sha-a1b2c3d4e5f6`. After each push, bump that tag in Git (CI or Flux `ImageUpdateAutomation` with a tag filter on `sha-*`).
+The deploy manifest lives in the `lab` repo (`lunara/deployment.yaml`), for example `ghcr.io/ramto/lunara:main-a1b2c3d4e5f6-1765823456`. Flux `ImageUpdateAutomation` keeps it on the newest `main-*` tag.
 
 Pull and run on another host:
 

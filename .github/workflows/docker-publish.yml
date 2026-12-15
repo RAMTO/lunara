@@ -1,4 +1,3 @@
-# Build the Dockerfile and push an immutable sha-* tag to GHCR on every main push.
 name: Publish image
 
 on:
@@ -17,7 +16,6 @@ jobs:
       contents: read
       packages: write
     steps:
-      # v5+ use the Node 24 action runtime (no runner "forced upgrade" warning).
       - uses: actions/checkout@v5
 
       - name: Image ref (GHCR paths must be lowercase)
@@ -26,7 +24,7 @@ jobs:
 
       - name: Docker tag from commit
         id: tag
-        run: echo "sha=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+        run: echo "tag=main-${GITHUB_SHA::12}-$(date +%s)" >> "$GITHUB_OUTPUT"
 
       - name: Log in to GHCR
         uses: docker/login-action@v4
@@ -43,14 +41,13 @@ jobs:
         with:
           context: .
           push: true
-          # arm64 for the k3s server (aarch64), amd64 for Intel hosts.
           platforms: linux/amd64,linux/arm64
           provenance: false
           sbom: false
-          tags: ${{ steps.image.outputs.ref }}:${{ steps.tag.outputs.sha }}
+          tags: ${{ steps.image.outputs.ref }}:${{ steps.tag.outputs.tag }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
 
       - name: Published image
-        run: echo "${{ steps.image.outputs.ref }}:${{ steps.tag.outputs.sha }}"
+        run: echo "${{ steps.image.outputs.ref }}:${{ steps.tag.outputs.tag }}"
