@@ -23,7 +23,7 @@ Production images use an **immutable git SHA tag** (not `:latest`), so Flux or a
 
 ### GitHub Actions
 
-On every push to `main`, [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) builds `linux/amd64` and pushes:
+On every push to `main`, [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml) builds for `linux/amd64` and `linux/arm64` (the k3s server is ARM) and pushes:
 
 ```text
 ghcr.io/ramto/lunara:sha-<12-char-commit>
@@ -49,10 +49,8 @@ export REGISTRY=ghcr.io/ramto/lunara
 export TAG="sha-$(git rev-parse --short=12 HEAD)"
 export IMAGE="$REGISTRY:$TAG"
 
-docker build --platform linux/amd64 -t "$IMAGE" .
 docker login ghcr.io
-docker push "$IMAGE"
-echo "Pushed $IMAGE"
+docker buildx build --platform linux/amd64,linux/arm64 -t "$IMAGE" --push . && echo "Pushed $IMAGE"
 ```
 
 In your **deploy repo**, set the Deployment image to that ref, for example `ghcr.io/OWNER/lunara:sha-a1b2c3d4e5f6`. After each push, bump that tag in Git (CI or Flux `ImageUpdateAutomation` with a tag filter on `sha-*`).

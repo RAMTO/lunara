@@ -43,7 +43,8 @@ jobs:
         with:
           context: .
           push: true
-          platforms: linux/amd64
+          # arm64 for the k3s server (aarch64), amd64 for Intel hosts.
+          platforms: linux/amd64,linux/arm64
           provenance: false
           sbom: false
           tags: ${{ steps.image.outputs.ref }}:${{ steps.tag.outputs.sha }}
