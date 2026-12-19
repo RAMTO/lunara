@@ -75,3 +75,54 @@ export function monthData(year, month) {
     };
   });
 }
+// A tithi is 12° of Moon-Sun elongation. Ekadashi is the 11th tithi of each paksha.
+// Shukla (waxing): 120°–132°. Krishna (waning): 300°–312°.
+const EKADASHI = [
+  { startLon: 120, endLon: 132, paksha: 'Shukla' },
+  { startLon: 300, endLon: 312, paksha: 'Krishna' },
+];
+// SearchMoonPhase returns AstroTime; .date is the JS instant of that elongation.
+function moonAt(lon, from, limitDays) {
+  const hit = SearchMoonPhase(lon, from, limitDays);
+  if (!hit) throw new Error('Moon phase ' + lon + ' not found');
+  return hit.date;
+}
+// Tithi index 0–29. Ekadashi is 10 (Shukla) or 25 (Krishna).
+export const tithi = d => Math.floor(MoonPhase(d) / 12);
+function ekadashiKind(t) {
+  const angle = MoonPhase(t);
+  if (angle >= 120 && angle < 132) return EKADASHI[0];
+  if (angle >= 300 && angle < 312) return EKADASHI[1];
+  return null;
+}
+function windowFromStart(kind, start) {
+  // End is 12° later, about one day after the start.
+  return { paksha: kind.paksha, start, end: moonAt(kind.endLon, start, 3) };
+}
+// Current Ekadashi if one is running, otherwise the next one.
+export function ekadashiFor(t) {
+  const current = ekadashiKind(t);
+  if (current) return windowFromStart(current, moonAt(current.startLon, t, -3));
+  let next = null;
+  for (const kind of EKADASHI) {
+    const win = windowFromStart(kind, moonAt(kind.startLon, t, 40));
+    if (!next || win.start < next.start) next = win;
+  }
+  return next;
+}
+// Every Ekadashi window that overlaps [from, to). Includes a tithi that began earlier.
+export function ekadashiWindows(from, to) {
+  const out = [];
+  for (const kind of EKADASHI) {
+    let start = moonAt(kind.startLon, from, -40);
+    while (start < to) {
+      const win = windowFromStart(kind, start);
+      if (win.end > from) out.push(win);
+      // Step past this start so the next search finds the following month.
+      start = moonAt(kind.startLon, new Date(+start + 86400000), 40);
+    }
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+// Civil days can overlap a tithi that starts or ends at any clock time.
+export const overlaps = (d, win) => win.start < d.end && win.end > d.date;

@@ -11,7 +11,17 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { MoonPhase } from 'astronomy-engine';
-import { signs, phases, natal, windowFor, monthData, moon } from './astro';
+import {
+  signs,
+  phases,
+  natal,
+  windowFor,
+  monthData,
+  moon,
+  ekadashiFor,
+  ekadashiWindows,
+  overlaps,
+} from './astro';
 import { Orb, Sky } from './Art';
 import { Button } from './ui';
 import './style.css';
@@ -23,6 +33,8 @@ const demo = {
 const fmt = (d, options) => d.toLocaleDateString('en-US', options);
 const short = d => fmt(d, { month: 'short', day: 'numeric' });
 const clock = d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+// Full local stamp for fasting windows: weekday, date, and clock time.
+const when = d => fmt(d, { weekday: 'short', month: 'short', day: 'numeric' }) + ' · ' + clock(d);
 const glyph = i => String.fromCharCode(9800 + i) + '︎';
 const same = (a, b) => a.toDateString() == b.toDateString();
 const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -167,8 +179,12 @@ function App() {
     days = useMemo(() => monthData(y, m), [y, m]);
   let [start, end] = useMemo(() => windowFor(now, sun), [now, sun]),
     angle = MoonPhase(now);
+  // Current Ekadashi if one is running, otherwise the next tithi window.
+  let ek = useMemo(() => ekadashiFor(now), [now]),
+    ekWins = useMemo(() => ekadashiWindows(days[0].date, days.at(-1).end), [days]);
   let events = days.filter(d => d.event);
   const match = d => d.from === sun || d.to === sun;
+  const ekDay = d => ekWins.some(w => overlaps(d, w));
   function jump(t) {
     go(t);
     open(monthData(t.getFullYear(), t.getMonth())[t.getDate() - 1]);
@@ -212,20 +228,34 @@ function App() {
               in {signs[moon(now)]}
             </div>
           </div>
-          <button className="transit" onClick={() => jump(start)}>
-            <small>
-              <Sparkles size={16} /> Moon in your Sun sign
-            </small>
-            <h2>
-              {glyph(sun)} {name}
-            </h2>
-            <div>
-              {short(start)} – {short(end)} <ChevronRight size={17} />
-            </div>
-            <span>
-              {start <= now ? 'Active now' : 'Starts ' + clock(start)} · Ends {clock(end)}
-            </span>
-          </button>
+          <div className="hero-events">
+            <button className="transit" onClick={() => jump(start)}>
+              <small>
+                <Sparkles size={16} /> Moon in your Sun sign
+              </small>
+              <h2>
+                {glyph(sun)} {name}
+              </h2>
+              <div>
+                {short(start)} – {short(end)} <ChevronRight size={17} />
+              </div>
+              <span>
+                {start <= now ? 'Active now' : 'Starts ' + clock(start)} · Ends {clock(end)}
+              </span>
+            </button>
+            <button className="transit ekadashi-card" onClick={() => jump(ek.start)}>
+              <small>Ekadashi fast</small>
+              <h2>{ek.paksha} Ekadashi</h2>
+              <div>
+                {short(ek.start)} – {short(ek.end)} <ChevronRight size={17} />
+              </div>
+              <span>
+                Starts {when(ek.start)}
+                <br />
+                Ends {when(ek.end)}
+              </span>
+            </button>
+          </div>
         </section>
         <div className="layout">
           <section className="box calendar">
@@ -256,10 +286,17 @@ function App() {
                 <button
                   key={+d.date}
                   aria-label={
-                    short(d.date) + ' ' + phases[d.phase] + (match(d) ? ' Moon in ' + name : '')
+                    short(d.date) +
+                    ' ' +
+                    phases[d.phase] +
+                    (match(d) ? ' Moon in ' + name : '') +
+                    (ekDay(d) ? ' Ekadashi' : '')
                   }
                   className={
-                    'day ' + (match(d) ? 'match ' : '') + (same(d.date, now) ? 'today' : '')
+                    'day ' +
+                    (match(d) ? 'match ' : '') +
+                    (ekDay(d) ? 'ekadashi ' : '') +
+                    (same(d.date, now) ? 'today' : '')
                   }
                   onClick={() => open(d)}
                 >
@@ -267,13 +304,17 @@ function App() {
                   {match(d) && <em>✦</em>}
                   <Orb angle={d.event ? d.phase * 45 : d.angle} />
                   <span>
-                    {d.event ? phases[d.phase] : signs[moon(new Date(+d.date + 43200000))]}
+                    {d.event
+                      ? phases[d.phase]
+                      : ekDay(d)
+                        ? 'Ekadashi'
+                        : signs[moon(new Date(+d.date + 43200000))]}
                   </span>
                 </button>
               ))}
             </div>
             <footer>
-              <span>✦ &nbsp; Moon in {name}</span> <span>○ &nbsp; Today</span>
+              <span>✦ &nbsp; Moon in {name}</span> <span>Ekadashi</span> <span>○ &nbsp; Today</span>
             </footer>
           </section>
           <aside>
@@ -319,6 +360,20 @@ function App() {
                 </button>
               ))}
             </section>
+            <section className="box">
+              <h2>Ekadashi</h2>
+              <p>Tithi start and end in {zone}. A tithi can cover two civil dates.</p>
+              {ekWins.map(w => (
+                <button className="sign ek-row" key={+w.start} onClick={() => jump(w.start)}>
+                  {w.paksha}
+                  <strong>
+                    {when(w.start)}
+                    <br />
+                    {when(w.end)}
+                  </strong>
+                </button>
+              ))}
+            </section>
           </aside>
         </div>
         <footer>
@@ -361,7 +416,7 @@ function App() {
             )}
           </>
         ) : (
-          modal && <Detail d={modal} sun={sun} />
+          modal && <Detail d={modal} sun={sun} ekWins={ekWins} />
         )}
       </dialog>
     </>
@@ -373,9 +428,11 @@ function monthDataToday(now, days) {
     monthData(now.getFullYear(), now.getMonth())[now.getDate() - 1]
   );
 }
-function Detail({ d, sun }) {
+function Detail({ d, sun, ekWins }) {
   let hit = d.from === sun || d.to === sun;
   let range = hit && windowFor(d.from === sun ? d.date : d.change, sun);
+  // Prefer the viewed month's windows; if jump() opened a day from another month, recompute.
+  let wins = (ekWins || ekadashiWindows(d.date, d.end)).filter(w => overlaps(d, w));
   return (
     <>
       <Orb size={84} angle={d.angle} />
@@ -393,6 +450,15 @@ function Detail({ d, sun }) {
           {range.map(t => short(t) + ' ' + clock(t)).join(' – ')}
         </div>
       )}
+      {wins.map(w => (
+        <div className="notice" key={+w.start}>
+          {w.paksha} Ekadashi
+          <br />
+          Starts {when(w.start)}
+          <br />
+          Ends {when(w.end)}
+        </div>
+      ))}
       <p>{zone}</p>
     </>
   );

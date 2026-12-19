@@ -180,14 +180,18 @@ small {
 i {
   margin: 0 6px;
 }
-.transit {
+.hero-events {
   margin-left: auto;
+  display: grid;
+  gap: 10px;
+  min-width: 28%;
+}
+.transit {
   background: var(--transit);
   border: 1px solid var(--transit-line);
   border-radius: 16px;
   text-align: left;
   padding: 21px 24px;
-  min-width: 28%;
 }
 .transit:hover {
   background: var(--transit-hover);
@@ -212,6 +216,25 @@ p,
 footer {
   font-size: 13px;
   color: var(--muted);
+}
+.ekadashi-card span {
+  display: block;
+  line-height: 1.55;
+}
+.day.ekadashi span {
+  color: var(--gold);
+}
+.sign.ek-row {
+  height: auto;
+  min-height: 55px;
+  padding: 10px 0;
+  align-items: flex-start;
+}
+.sign.ek-row strong {
+  text-align: right;
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 500;
 }
 .layout {
   display: grid;
@@ -373,6 +396,9 @@ input,
   .orbit {
     width: 18%;
   }
+  .hero-events {
+    min-width: 32%;
+  }
   .transit {
     padding: 16px;
   }
@@ -411,6 +437,10 @@ input,
     font-size: clamp(20px, 6vw, 32px);
     margin: 6px 0;
   }
+  .hero-events {
+    width: 100%;
+    min-width: 0;
+  }
   .transit {
     width: 100%;
     padding: 13px;
@@ -428,6 +458,9 @@ input,
     display: block;
     text-align: right;
     font-size: 11px;
+  }
+  .ekadashi-card span {
+    text-align: right;
   }
   .box {
     padding: 16px;
